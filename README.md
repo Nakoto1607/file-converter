@@ -37,7 +37,7 @@ file_converter/
 ├── main.py                # the window and buttons (GUI)
 ├── converter.py           # the conversion logic (no GUI code)
 ├── requirements.txt       # the libraries the project needs
-├── File Converter.spec    # PyInstaller build settings (only if you build an exe)
+├── FileConverter.spec     # PyInstaller build settings (only if you build an exe)
 ├── .gitignore             # files Git should skip (venv, caches, build output)
 ├── README.md
 └── venv/                  # your virtual environment (not committed to Git)
@@ -114,21 +114,32 @@ Create a desktop or folder shortcut that launches the app with the virtual envir
 
 The shortcut keeps working as long as the project folder and its `venv` stay where they are. If the app doesn't open, run `python main.py` in a terminal to see the error message, because `pythonw` hides it.
 
-### Build a standalone `.exe` (optional)
+### Build a standalone app folder (optional)
 
-[PyInstaller](https://pyinstaller.org/) can package the app into a single executable:
+[PyInstaller](https://pyinstaller.org/) can package the app so it runs without Python installed. From the project folder, with the virtual environment active:
 
 ```powershell
 pip install pyinstaller
-pyinstaller --onefile --windowed --collect-all customtkinter --name "File Converter" main.py
+pyinstaller --noconfirm --onedir --windowed --collect-all customtkinter --name "FileConverter" main.py
 ```
 
-The result is `dist\File Converter.exe`. A few notes:
+The result is a folder, not a single file:
 
+```
+dist/
+└── FileConverter/
+    ├── FileConverter.exe
+    └── _internal/
+```
+
+Notes:
+
+- **Keep the folder together.** `FileConverter.exe` needs the `_internal` folder next to it. To install the app somewhere, copy or move the whole `FileConverter` folder, then make a shortcut to the `.exe` if you want one on the desktop.
+- `--onedir` (a folder) starts faster than `--onefile` (a single exe) and is less likely to be flagged by antivirus tools.
 - `--collect-all customtkinter` is needed so customtkinter's theme files are included.
-- Build once **without** `--windowed` first and run it from a terminal, so any crash message is visible. Add `--windowed` back once it works.
-- The exe is a snapshot of the code at build time, so rebuild after changing `main.py` or `converter.py`.
-- **Windows Smart App Control may block it.** An exe you build yourself is unsigned, and Smart App Control blocks unsigned apps it has no reputation data for. See Troubleshooting. Using the shortcut above avoids the problem.
+- If the app closes immediately, rebuild once **without** `--windowed` and run it from a terminal so the error message is visible. If the error mentions a missing `pymupdf` module, add `--collect-all pymupdf` to the command.
+- The build is a snapshot of the code, so rebuild after changing `main.py` or `converter.py`. The saved settings live in `FileConverter.spec`, so you can repeat the build with `pyinstaller --noconfirm FileConverter.spec`.
+- **Windows Smart App Control may block it.** A build you make yourself is unsigned, and Smart App Control blocks unsigned apps it has no reputation data for. See Troubleshooting. The `pythonw.exe` shortcut above avoids the problem.
 - The `build/` and `dist/` folders are generated output and are not committed to Git.
 
 ---
